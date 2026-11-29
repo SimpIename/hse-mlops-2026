@@ -18,7 +18,7 @@
 - **Источник**: Inside Airbnb (London listings)
 - **S3**: `s3://mlops26-course-bucket/prepared/train.csv`
 - **Endpoint**: `https://storage.yandexcloud.net`
-- **Локальная копия** (для fallback): `data/train.csv` (не коммитится)
+- **Локальная копия** (опционально, для fallback): `data/train.csv` (не коммитится)
 
 Данные читаются напрямую из S3 через `boto3`. Ключи доступа передаются через переменные окружения или локальный файл `secretkeys.py` (в `.gitignore`).
 
@@ -28,15 +28,19 @@
 .
 ├── README.md
 ├── .gitignore
-├── 01_read_data.ipynb          # Семинар 1: чтение данных из S3
-├── notebooks/                 # Дальнейшие ноутбуки (01_training.ipynb, 02_pipeline.ipynb, 03_mlflow.ipynb)
+├── notebooks/                 # Все Jupyter-ноутбуки
+│   ├── 01_training.ipynb      # Обучение модели (ДЗ1 п.2)
+│   ├── 02_pipeline.ipynb      # Pipeline + сохранение model.pkl (ДЗ1 п.3)
+│   └── 03_mlflow.ipynb        # MLflow (ДЗ2)
 ├── src/                      # Python-скрипты обучения и API
 ├── tests/                    # pytest-тесты
 ├── docker/                   # Dockerfile'y и compose.yaml
 ├── .github/workflows/         # GitHub Actions CI
 ├── app.py                    # Streamlit (ДЗ2)
-└── data/                     # локальные данные (в .gitignore)
+└── data/                     # локальные данные (опционально, в .gitignore)
 ```
+
+Все ноутбуки дальнейших шагов также кладутся в `notebooks/`.
 
 ## Настройка S3
 
@@ -48,7 +52,7 @@
 - `S3_BUCKET=mlops26-course-bucket`
 - `S3_KEY=prepared/train.csv`
 
-Локально: создайте `secretkeys.py` (уже в `.gitignore`):
+Локально: создайте `secretkeys.py` в корне репозитория (уже в `.gitignore`):
 
 ```python
 ACCESS_KEY = "..."
@@ -61,8 +65,8 @@ KEY_ID = "..."
 # Зависимости
 pip install boto3 pandas scikit-learn jupyter
 
-# Ноутбук чтения данных
-jupyter lab 01_read_data.ipynb
+# Ноутбук обучения (из корня репозитория)
+jupyter lab notebooks/01_training.ipynb
 ```
 
 Для полного пайплайна (после реализации следующих пунктов):
