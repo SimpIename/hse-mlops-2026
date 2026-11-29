@@ -1,0 +1,41 @@
+# Данные и чекпоинты
+data/
+*.csv
+*.pkl
+*.joblib
+.ipynb_checkpoints/
+
+# Секреты
+secretkeys.py
+*.env
+.env.*
+credentials*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter
+.ipynb_checkpoints
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Docker
+*.log
+
+# MLflow / experiments
+mlruns/
+mlflow.db
