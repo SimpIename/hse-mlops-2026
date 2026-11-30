@@ -28,19 +28,21 @@
 .
 ├── README.md
 ├── .gitignore
+├── requirements.txt
 ├── notebooks/                 # Все Jupyter-ноутбуки
 │   ├── 01_training.ipynb      # Обучение модели (ДЗ1 п.2)
 │   ├── 02_pipeline.ipynb      # Pipeline + сохранение model.pkl (ДЗ1 п.3)
 │   └── 03_mlflow.ipynb        # MLflow (ДЗ2)
-├── src/                      # Python-скрипты обучения и API
+├── src/                      # Python-скрипты
+│   └── train.py              # Обучение в контейнере (ДЗ1 п.4)
+├── docker/
+│   └── Dockerfile             # Образ для batch-обучения
+├── models/                   # сюда монтируется volume (model.pkl)
 ├── tests/                    # pytest-тесты
-├── docker/                   # Dockerfile'y и compose.yaml
 ├── .github/workflows/         # GitHub Actions CI
 ├── app.py                    # Streamlit (ДЗ2)
 └── data/                     # локальные данные (опционально, в .gitignore)
 ```
-
-Все ноутбуки дальнейших шагов также кладутся в `notebooks/`.
 
 ## Настройка S3
 
@@ -59,24 +61,41 @@ ACCESS_KEY = "..."
 KEY_ID = "..."
 ```
 
-## Запуск
+Или файл `.env` (тоже в `.gitignore`):
+
+```
+AWS_ACCESS_KEY_ID=...
+AWS_SECRET_ACCESS_KEY=...
+S3_ENDPOINT_URL=https://storage.yandexcloud.net
+S3_BUCKET=mlops26-course-bucket
+S3_KEY=prepared/train.csv
+```
+
+## Запуск ноутбуков
 
 ```bash
-# Зависимости
-pip install boto3 pandas scikit-learn joblib jupyter
+pip install -r requirements.txt jupyter
 
-# Ноутбук обучения
 jupyter lab notebooks/01_training.ipynb
-
-# Pipeline + сохранение model.pkl
 jupyter lab notebooks/02_pipeline.ipynb
 ```
 
-Для полного пайплайна (после реализации следующих пунктов):
+## Docker Batch (пункт 4)
+
+Контейнер обучает модель и сохраняет `model.pkl` в volume `./models`.
 
 ```bash
-docker compose up --build
+# Собрать образ
+docker build -f docker/Dockerfile -t mlops-train .
+
+# Запустить обучение (ключи через --env-file или -e)
+docker run --rm \
+  -v $(pwd)/models:/models \
+  --env-file .env \
+  mlops-train
 ```
+
+После запуска в папке `models/` появится `model.pkl`.
 
 ## Порядок работы с репозиторием
 
