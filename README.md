@@ -63,10 +63,13 @@ KEY_ID = "..."
 
 ```bash
 # Зависимости
-pip install boto3 pandas scikit-learn jupyter
+pip install boto3 pandas scikit-learn joblib jupyter
 
-# Ноутбук обучения (из корня репозитория)
+# Ноутбук обучения
 jupyter lab notebooks/01_training.ipynb
+
+# Pipeline + сохранение model.pkl
+jupyter lab notebooks/02_pipeline.ipynb
 ```
 
 Для полного пайплайна (после реализации следующих пунктов):
