@@ -16,6 +16,7 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from botocore.client import Config
 
 # Настройки из окружения
 ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY") or os.getenv("ACCESS_KEY")
@@ -33,10 +34,13 @@ def read_s3_csv(bucket: str, key: str) -> pd.DataFrame:
         aws_access_key_id=KEY_ID,
         aws_secret_access_key=ACCESS_KEY,
         region_name="ru-central1",
+        config=Config(
+            signature_version="s3v4",
+            s3={"addressing_style": "virtual"},
+        ),
     )
     response = s3.get_object(Bucket=bucket, Key=key)
     return pd.read_csv(response["Body"])
-
 
 def build_pipeline() -> Pipeline:
     numeric_features = [
