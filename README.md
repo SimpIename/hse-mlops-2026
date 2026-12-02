@@ -29,14 +29,17 @@
 ├── README.md
 ├── .gitignore
 ├── requirements.txt
+├── docker-compose.yaml
 ├── notebooks/                 # Все Jupyter-ноутбуки
 │   ├── 01_training.ipynb      # Обучение модели (ДЗ1 п.2)
 │   ├── 02_pipeline.ipynb      # Pipeline + сохранение model.pkl (ДЗ1 п.3)
 │   └── 03_mlflow.ipynb        # MLflow (ДЗ2)
 ├── src/                      # Python-скрипты
-│   └── train.py              # Обучение в контейнере (ДЗ1 п.4)
+│   ├── train.py              # Обучение в контейнере (ДЗ1 п.4)
+│   └── api.py                # FastAPI-сервис (ДЗ1 п.5)
 ├── docker/
-│   └── Dockerfile             # Образ для batch-обучения
+│   ├── Dockerfile             # Образ для batch-обучения
+│   └── Dockerfile.api         # Образ для API
 ├── models/                   # сюда монтируется volume (model.pkl)
 ├── tests/                    # pytest-тесты
 ├── .github/workflows/         # GitHub Actions CI
@@ -85,10 +88,8 @@ jupyter lab notebooks/02_pipeline.ipynb
 Контейнер обучает модель и сохраняет `model.pkl` в volume `./models`.
 
 ```bash
-# Собрать образ
 docker build -f docker/Dockerfile -t mlops-train .
 
-# Запустить обучение (ключи через --env-file или -e)
 docker run --rm \
   -v $(pwd)/models:/models \
   --env-file .env \
@@ -97,6 +98,61 @@ docker run --rm \
 
 После запуска в папке `models/` появится `model.pkl`.
 
+## Docker API (пункт 5)
+
+Сервис загружает `model.pkl` из volume и отдаёт предсказания.
+
+```bash
+# Поднять сервис (нужен уже обученный model.pkl в ./models)
+docker compose up --build
+```
+
+### Пример запроса (curl)
+
+```bash
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{
+    "latitude": 51.5,
+    "longitude": -0.12,
+    "accommodates": 2,
+    "bathrooms": 1,
+    "bedrooms": 1,
+    "beds": 1,
+    "minimum_nights": 2,
+    "neighbourhood_cleansed": "Westminster",
+    "property_type": "Entire rental unit",
+    "room_type": "Entire home/apt"
+  }'
+```
+
+### Пример на Python
+
+```python
+import requests
+
+resp = requests.post(
+    "http://localhost:8000/predict",
+    json={
+        "latitude": 51.5,
+        "longitude": -0.12,
+        "accommodates": 2,
+        "bathrooms": 1,
+        "bedrooms": 1,
+        "beds": 1,
+        "minimum_nights": 2,
+        "neighbourhood_cleansed": "Westminster",
+        "property_type": "Entire rental unit",
+        "room_type": "Entire home/apt",
+    },
+)
+print(resp.json())
+```
+
+Документация API: http://localhost:8000/docs
+
 ## Порядок работы с репозиторием
 
 Каждая часть ДЗ разрабатывается в отдельной ветке от актуального `main`, затем создаётся Pull Request и выполняется merge.
+
+Не коммитьте ключи S3, данные и артефакты модели.
