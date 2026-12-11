@@ -42,7 +42,8 @@
 │   └── Dockerfile.api         # Образ для API
 ├── models/                   # сюда монтируется volume (model.pkl)
 ├── tests/                    # pytest-тесты
-├── .github/workflows/         # GitHub Actions CI
+├── .github/workflows/
+│   └── tests.yml              # CI: pytest на push и pull_request
 ├── app.py                    # Streamlit (ДЗ2)
 └── data/                     # локальные данные (опционально, в .gitignore)
 ```
@@ -150,6 +151,17 @@ print(resp.json())
 ```
 
 Документация API: http://localhost:8000/docs
+
+## Тесты и CI (ДЗ2 п.2–3)
+
+Локально, без S3, Docker и полного обучения:
+
+```bash
+pip install -r requirements.txt
+pytest
+```
+
+GitHub Actions (`.github/workflows/tests.yml`) запускает тот же `pytest` на каждый `push` и `pull_request`. Секреты S3 не нужны. Статус смотри во вкладке Actions.
 
 ## Порядок работы с репозиторием
 
