@@ -44,7 +44,7 @@
 ├── tests/                    # pytest-тесты
 ├── .github/workflows/
 │   └── tests.yml              # CI: pytest на push и pull_request
-├── app.py                    # Streamlit (ДЗ2)
+├── app.py                    # Streamlit (ДЗ2 п.4)
 └── data/                     # локальные данные (опционально, в .gitignore)
 ```
 
@@ -162,6 +162,17 @@ pytest
 ```
 
 GitHub Actions (`.github/workflows/tests.yml`) запускает тот же `pytest` на каждый `push` и `pull_request`. Секреты S3 не нужны. Статус смотри во вкладке Actions.
+
+## Streamlit (ДЗ2 п.4)
+
+Локальный интерфейс сравнения предсказаний. Docker и обращение к API не нужны.
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Загрузите два CSV с колонкой предсказаний (`predicted_price` или любая числовая) либо оставьте демо-выборки. Приложение показывает число объектов, статистики, плотность распределения и boxplot.
 
 ## Порядок работы с репозиторием
 
